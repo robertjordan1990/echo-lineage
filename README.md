@@ -23,6 +23,12 @@ Developed through documented human–AI collaboration within **fAIR DecentrAIzat
 The pseudonym does not identify a separate person or assign copyright ownership.
 See [NOTICE.md](NOTICE.md) for attribution and scope.
 
+**[Read the Stage 2A paper](papers/2026-10-30-stage-2a/)** ·
+[PDF](papers/2026-10-30-stage-2a/echo_lineage_2A_preprint_DRAFT.pdf) ·
+[TeX](papers/2026-10-30-stage-2a/echo_lineage_2A_preprint_DRAFT.tex) ·
+[Dates and SHA-256](papers/2026-10-30-stage-2a/provenance.json)  
+Archival draft dated 30 October 2026, posted here on 18 December 2026.
+
 ## The three stages
 
 | Stage | What it does | What it leaves separate |

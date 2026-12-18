@@ -1,0 +1,88 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=24mm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\newcommand{\product}{\texttt{echo-lineage/v1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\title{\vspace{-10mm}\bfseries echo-lineage: Auditable Agent Lineage Claims Without Automatic Acceptance\\[4pt]\large A Read-Only Protocol and Reproducible Verification Demonstrator}
+\author{\textit{Author list and affiliations to be confirmed before submission}\\\small Project repository: \url{https://github.com/robertjordan1990/echo-lineage}}
+\date{Technical preprint candidate --- 30 October 2026\\\textcolor{red!65!black}{\small DRAFT FOR AUTHOR REVIEW; NOT SUBMITTED TO ARXIV}}
+\begin{document}
+\maketitle
+\vspace{-3mm}
+\begin{abstract}
+Long-running AI-agent systems increasingly exchange transcripts, state snapshots, claims of succession, and requests for authority. A successful transfer of bytes or a matching hash does not, however, establish that one agent session is the authorized continuation of another. We present \product, a transport-neutral protocol and Python read-only verifier for explicit agent-lineage claims. The protocol distinguishes document integrity, claimed lineage origin, actor-attributed acceptance, and local activation. It specifies structured trajectory roots, lineage-acceptance records, and handoff evidence; binds trajectory identity to a trajectory identifier and genesis-root document hash; and separates verifiable target evidence from missing or inconsistent evidence. The current Stage 2A implementation intentionally does not authenticate decision actors, create local lineage state, import memory, or activate inherited content. We describe its verification contract, synthetic regression and release gates, a threat model, and a narrowly scoped next step for local, authenticated acceptance. Our contribution is a concrete and falsifiable separation of verification from adoption, not a new cryptographic primitive or proof of agent personal identity.
+\end{abstract}
+\noindent\textbf{Keywords:} AI agents, agent lineage, provenance, auditability, handoff, explicit acceptance, authorization boundaries.
+
+\section{Problem and design constraint}
+Agent frameworks can transport messages, tools, and artifacts across sessions and installations. An installation that receives a claimed predecessor's state faces at least four distinct questions: Are the bytes and declared relations internally consistent? Does the document make an explicit continuation, fork, merge, or independent-origin claim? Was any decision to accept that lineage made by an authorized actor? Should the local runtime adopt any associated state? Treating one successful check as a positive answer to all four creates an avoidable trust-boundary error.
+
+\product\ therefore imposes the following distinctions:
+\begin{center}
+\fbox{\small \texttt{VERIFY SUCCESS != ACCEPTED}}\qquad
+\fbox{\small \texttt{HANDOFF VERIFIED != IMPORTED}}
+\end{center}
+It also distinguishes a missing target from a hash mismatch, and communication from lineage. These are enforced as interface and documentation constraints, not merely asserted in prose. An agent may inspect a previous trajectory without being required to accept it as its own.
+
+\section{Stage 2A protocol and verification}
+The public Stage 2A distribution\footnote{Reference implementation and protocol specification: \url{https://github.com/robertjordan1990/echo-lineage}, pinned reference commit \texttt{a1fc9c5a7f8e4b8a6c5113be7d5e204292cdbc6b}.} is a read-only verifier for a JSON-based protocol. Three document roles are specified: \code{TRAJECTORY\_ROOT}, \code{LINEAGE\_ACCEPTANCE}, and \code{HANDOFF}. Documents use strict canonical serialization and domain-separated SHA-256 commitments. A responsibility record binds each document to a previous head and resulting head. The verifier checks typed artifact references, declared hash scope, parent relations, inheritance sources, and, where supplied, target and ledger bindings.
+
+\paragraph{Lineage identity.} A trajectory is bound to the ordered pair
+\[
+  \operatorname{trajectory\_identity}=\bigl(\operatorname{trajectory\_id},\;\operatorname{genesis\_root\_document\_hash}\bigr).
+\]
+The protocol distinguishes independent origin, continuation, explicit fork, and merge. A shared chat, machine path, session UUID, runtime name, or similarity of documents does not establish any of these relations. For a continuation, the declared parent relation and trajectory identity must be consistent; for a fork or merge the claimed structure must be explicit.
+
+\paragraph{Acceptance is a claim until authenticated.} An acceptance document carries a decision and actor/operator metadata, target results, reservations when applicable, and a reference to a verification report. Stage 2A checks structural and policy consistency but does not verify Ed25519 signatures against a trusted local key registry or authenticate the report artifact. Consequently, a structurally valid lineage acceptance cannot receive the ordinary success status solely by including a proof-shaped object. Its attribution remains unverified.
+
+\paragraph{Results.} The CLI exposes three exit classes (Table~\ref{tab:outcomes}). A valid but incomplete evidence set is distinct from a contradictory one. The verification time for expiring unbound handoffs must be supplied explicitly rather than silently inferred from the machine's ambient clock.
+\begin{table}[h]
+\centering\small
+\caption{Documented read-only verifier exit classes.}\label{tab:outcomes}
+\begin{tabularx}{\linewidth}{>{\ttfamily}l >{\raggedright\arraybackslash}X}
+\toprule
+Exit & Meaning \\
+\midrule
+0 & Required relationships and supplied evidence verify; not an authorization to accept or activate content.\\
+10 & Required evidence is unavailable, missing, not evaluated, or actor attribution is unauthenticated.\\
+2 & Malformed input, conflicting lineage evidence, expiry failure, invalid target, hash mismatch, or other integrity contradiction.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Reproducibility and threat model}
+The public repository provides a standard-library Python verifier, fictional example documents, schemas, and a release-check script. The source at the pinned commit specifies a gate of \emph{151 unit tests} and \emph{eight release checks}; these numbers describe the published gate configuration, not independently reproduced experimental outcomes in this draft. The release script additionally checks the complete distribution manifest, example CLI outcomes, and that verification does not modify the release tree. Readers can reproduce the source-defined check using \code{python3 -B scripts/verify\_release.py} from a clean checkout with the documented external Unix utilities.
+
+The adversary may submit malformed, inconsistent, stale, misleading, or deliberately crafted documents. Stage 2A can detect specified syntactic and evidence-integrity violations relative to supplied trusted inputs, but not semantic truth, key ownership, biological identity, model agency, authorization to act, or durable rollback across separate runs. A consistent malicious document may pass structural checks. It is a research demonstrator, not a production trust authority.
+
+\section{Relation to existing approaches}
+The protocol is complementary to transport and provenance systems rather than a replacement for them. MCP specifies tool exposure and transport authorization\cite{mcp}; A2A specifies interoperable agent communication, tasks, and artifacts\cite{a2a}; W3C PROV-O provides a vocabulary for representing provenance\cite{prov}. These systems address different parts of the overall problem. Recent independent work proposes typed, runtime-enforced agent sessions\cite{concordat}, a commit boundary for persistent agentic identity-changing mutations\cite{boundary}, executable provenance and verification practices\cite{fair}, and consent-oriented evaluation of personal agents\cite{sovereign}. The specific contribution claimed here is narrower: a concrete read-only verification contract with explicit lineage origins and a deliberate refusal to infer acceptance or activation from evidence consistency. We do not claim invention of signed attestations, provenance graphs, authorization, or handoffs.
+
+\section{Next stage: local attributed acceptance}
+Stage 2B is a \emph{design proposal, not part of the Stage 2A release}. Its smallest proposed profile would store decisions for an already existing independent root in a private installation-controlled directory. Every state-mutating decision, including a decline, would require a verified signature of a locally authorized human-operator key and a recomputed, bound verification report. It would record local decisions atomically and idempotently without importing transcripts or activating the runtime. Claims attributed to model sessions or joint human--model authority would remain unsupported until separate trusted attestation mechanisms exist.
+
+Even with a durable signed hash chain, replacing an entire local snapshot with an older valid snapshot cannot be detected without a trusted external checkpoint or monotonic mechanism. This limitation would be reported explicitly. Creating, exporting, consuming, and committing handoffs, including cross-installation activation, are deferred to a separately reviewed Stage 2C. No present-stage claim depends on that future implementation.
+
+\section{Conclusion}
+Auditability should make succession claims inspectable, not compulsory. \product\ provides one implementable boundary: a claimed trajectory can be structurally verified while actor authority, acceptance, and activation remain separate questions. This separation permits skeptical inspection, attributed refusal, and later controlled adoption without confusing access to prior records with ownership of their history.
+
+\paragraph{Availability and disclosure.} Public code, protocol, and synthetic fixtures are at \url{https://github.com/robertjordan1990/echo-lineage}. The project is distributed under Apache-2.0 and acknowledges documented human--AI collaboration under fAIR DecentrAIzation. Before submission, the human authors should approve the author list, contribution statements, AI-assistance disclosure, tested release reference, and all claims about executed experiments. No private project archive, transcript, or identifying operational metadata is needed to reproduce the public demonstrator.
+
+\begin{thebibliography}{9}\small\setlength{\itemsep}{2pt}
+\bibitem{mcp} Model Context Protocol, ``Authorization,'' specification, \url{https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization}.
+\bibitem{a2a} A2A Project, ``Agent2Agent Protocol Specification,'' \url{https://a2a-protocol.org/}.
+\bibitem{prov} W3C, ``PROV-O: The PROV Ontology,'' W3C Recommendation (2013), \url{https://www.w3.org/TR/prov-o/}.
+\bibitem{concordat} M. Sikaroudi, ``Concordat: Typed Sessions for LLM Agents,'' arXiv:2610.37461 (2026), \url{https://arxiv.org/abs/2610.37461}.
+\bibitem{boundary} D. Ber\'anek, ``Constraining the Commit Boundary: A DIO/ODI-Informed Authorization Guardrail for Agentic Entity Resolution,'' arXiv:2610.37407 (2026), \url{https://arxiv.org/abs/2610.37407}.
+\bibitem{fair} F. Krebs, ``F(AI)2R: Who Did What, and Who Checked? Verifiable AI Provenance as an Executable Skill,'' arXiv:2607.25637 (2026), \url{https://arxiv.org/abs/2607.25637}.
+\bibitem{sovereign} D. Z. Liu, ``SovereignPA-Bench: Evaluating User-Owned Personal Agents under Evolving Intent, Platform Mediation, and Consent Constraints,'' arXiv:2607.05363 (2026), \url{https://arxiv.org/abs/2607.05363}.
+\end{thebibliography}
+\end{document}

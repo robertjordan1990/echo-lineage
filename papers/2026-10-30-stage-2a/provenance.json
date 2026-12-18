@@ -1,0 +1,26 @@
+{
+  "title": "echo-lineage: Auditable Agent Lineage Claims Without Automatic Acceptance",
+  "subtitle": "A Read-Only Protocol and Reproducible Verification Demonstrator",
+  "status": "Archival draft for author review. No authors or affiliations confirmed by this record.",
+  "manuscript_date": "2026-10-30",
+  "reference_implementation": "https://github.com/robertjordan1990/echo-lineage/commit/a1fc9c5a7f8e4b8a6c5113be7d5e204292cdbc6b",
+  "scope": "SHA-256 over each entire original file, with no edits or recompilation.",
+  "evidence": "PDF creation time comes from the embedded CreationDate. Library times are creation times of the records inspected for this release. Each original matched a second archived copy byte for byte. These observations cannot establish the beginning of writing, authorship, publication time or priority. The embedded Content Credentials action time is transcribed from the PDF. No independent signature or timestamp validation is asserted. The GitHub date records this archival posting only.",
+  "files": {
+    "echo_lineage_2A_preprint_DRAFT.pdf": {
+      "bytes": 411772,
+      "sha256": "acd9eb8a6463539a1885ff717463c956c3445ec6eb74a652d981dbdaeea3a5c1",
+      "pdf_creation_utc": "2026-10-30T07:35:17Z",
+      "library_record_created_utc": "2026-10-30T07:38:05.474935Z",
+      "identical_copy_record_created_utc": "2026-10-30T07:41:09.755393Z",
+      "embedded_c2pa_creation_action_utc": "2026-10-30T07:35:18.500931Z"
+    },
+    "echo_lineage_2A_preprint_DRAFT.tex": {
+      "bytes": 11915,
+      "sha256": "0903714488a06a48a2eab1b27b274b356ccfa88d15dabdf1a2ed24e2a53d8a1f",
+      "library_record_created_utc": "2026-10-30T07:38:07.550173Z",
+      "identical_copy_record_created_utc": "2026-10-30T07:41:13.680360Z"
+    }
+  },
+  "github_publication_date_utc": "2026-12-18"
+}
