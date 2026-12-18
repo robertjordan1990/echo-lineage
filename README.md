@@ -56,6 +56,14 @@ permission to start a consumer. A historical loaded receipt does not prove the
 process is still alive. Revocation blocks future access through the controlled
 consumer; it cannot undo a previous read or copy. Transferred text stays data.
 
+## Try file and pipe delivery without MCP
+
+Run `python3 -I -B -S scripts/demo_offline_exchange.py` from the repository
+root with Python 3.10+. A local child process checks the same fictional root
+over two carriers. Eleven checks cover matching observations, modified bytes,
+missing evidence and misleading receipts. The example uses no network or keys.
+[Protocol boundary, results and limitations](docs/offline-exchange.md).
+
 ## Start with the synthetic walkthrough
 
 Use Linux and Python 3.10 or newer for the actual local consumer demonstration.
